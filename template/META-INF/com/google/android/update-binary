@@ -1,0 +1,31 @@
+#!/sbin/sh
+#################
+# Standard Magisk/KernelSU module installer stub.
+#################
+umask 022
+ui_print() { echo "$1"; }
+require_new_magisk() {
+  ui_print "*******************************"
+  ui_print " Please install Magisk v20.4+ "
+  ui_print " or KernelSU with module supp "
+  ui_print "*******************************"
+  exit 1
+}
+
+OUTFD=$2
+ZIPFILE=$3
+
+mount /data 2>/dev/null
+
+# KernelSU sets up its own util_functions; Magisk ships one too.
+if [ -f /data/adb/ksu/bin/util_functions.sh ]; then
+  . /data/adb/ksu/bin/util_functions.sh
+elif [ -f /data/adb/magisk/util_functions.sh ]; then
+  . /data/adb/magisk/util_functions.sh
+  [ "$MAGISK_VER_CODE" -lt 20400 ] 2>/dev/null && require_new_magisk
+else
+  require_new_magisk
+fi
+
+install_module
+exit 0

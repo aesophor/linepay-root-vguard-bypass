@@ -1,0 +1,15 @@
+# build output
+build/
+dist/
+
+# hook engine fetched by build.sh (not our source)
+src/main/cpp/And64InlineHook/
+
+# misc
+.DS_Store
+*.i64
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
