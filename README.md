@@ -1,7 +1,7 @@
 # linepay-root-vguard-bypass
 
 讓 LINE Pay (`com.linepaytw.upay`) 不再因為 root 跳「裝置不安全」。
-Zygisk 模組(ReZygisk 載入),對象:BlackBerry Q25 / KernelSU-Next。
+Zygisk 模組(ReZygisk / KernelSU,arm64)。
 
 完整逆向分析見 `docs/VGUARD_ANALYSIS.md`。
 
@@ -62,7 +62,6 @@ app 更新換了那個 .so,offset 會跑掉 → guard 偵測到 prologue 不符�
 
 ### 鐵則
 - **絕對不要 hot-swap 正在跑的模組 .so**(`cp` 蓋過去)→ ReZygisk 載到壞檔,LINE Pay 在 fork 時 SIGSEGV。每次改都要 **manager 重裝 + 重開機**。
-- 簽章/安裝沿用 q25 慣例。
 
 ---
 
