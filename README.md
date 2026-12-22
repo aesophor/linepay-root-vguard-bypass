@@ -5,6 +5,8 @@ Zygisk 模組(ReZygisk / KernelSU,arm64)。
 
 完整逆向分析見 `docs/VGUARD_ANALYSIS.md`。
 
+![screenshot](docs/screenshot.png)
+
 ---
 
 ## 一句話原理
