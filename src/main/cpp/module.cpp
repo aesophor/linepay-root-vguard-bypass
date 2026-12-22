@@ -14,7 +14,7 @@
 //
 // This is build-specific (one offset). A prologue-byte guard makes a changed
 // libvosWrapperEx.so fail OPEN (skip the hook, show the warning) rather than crash.
-// See ../../../../VGUARD_ANALYSIS.md.
+// See ../../../docs/VGUARD_ANALYSIS.md.
 
 #include <android/log.h>
 #include <dlfcn.h>
