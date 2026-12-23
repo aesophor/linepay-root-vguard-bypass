@@ -1,6 +1,6 @@
 id=vguard_bypass
 name=vGuard Bypass (LINE Pay)
-version=v0.9
-versionCode=9
+version=v1.0
+versionCode=10
 author=aesophor
 description=Neutralises V-Key vGuard SELinux-policy root detection in LINE Pay by inline-hooking its SELinux query helpers.

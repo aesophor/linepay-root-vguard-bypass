@@ -70,6 +70,14 @@ app 更新換了那個 .so,offset 會跑掉 → guard 偵測到 prologue 不符�
 
 ---
 
+## 效能 / 記憶體
+
+被動模組,無常駐服務、無 polling、無背景執行緒,只在 app fork 的 specialize 階段跑。
+
+- **全系統成本**:每個 app 啟動多 2 個 `strstr`(比對進程名),非目標進程立刻 return。量不出來。
+- **目標 app**(LINE / LINE Pay):1 個 `android_dlopen_ext` hook + 1 個 `sub_606B8` hook;`sub_606B8` 只在偵測命中時被呼叫,非 hot path。
+- **記憶體**:非目標 app 與 system_server 在 specialize 後呼叫 `DLCLOSE_MODULE_LIBRARY`,Zygisk 會把本 .so 卸載 → 不留 RSS。只有目標 app 常駐(callback 住在 .so 裡,不能卸)。
+
 ## Build / Install
 
 只需要 **Android NDK**(內建 CMake + Ninja),不用 Android Studio / Gradle。

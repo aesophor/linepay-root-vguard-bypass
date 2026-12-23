@@ -118,17 +118,26 @@ public:
 
     void preAppSpecialize(AppSpecializeArgs *args) override {
         g_is_target = false;
-        if (!args || !args->nice_name) return;
-        const char *name = env->GetStringUTFChars(args->nice_name, nullptr);
-        if (name) {
-            // Substring match on purpose: the real checks run in the APP ZYGOTE
-            // ("<pkg>_zygote") and the result is inherited by forked children via COW.
-            // So we arm the zygote, the main process, and every ":sub" process.
-            g_is_target = name_is_target(name);
-            if (g_is_target) LOGI("arming in process '%s'", name);
-            env->ReleaseStringUTFChars(args->nice_name, name);
+        if (args && args->nice_name) {
+            const char *name = env->GetStringUTFChars(args->nice_name, nullptr);
+            if (name) {
+                // Substring match on purpose: the real checks run in the APP ZYGOTE
+                // ("<pkg>_zygote") and the result is inherited by forked children via
+                // COW. So we arm the zygote, the main process, and every ":sub" process.
+                g_is_target = name_is_target(name);
+                if (g_is_target) LOGI("arming in process '%s'", name);
+                env->ReleaseStringUTFChars(args->nice_name, name);
+            }
         }
-        // Keep the module library mapped — our hook callback lives in it.
+        // Unrelated apps install nothing, so let Zygisk dlclose this library after
+        // specialization to free its ~tens of KB of RSS per process. Target apps MUST
+        // stay resident — our hook callbacks (r_report, my_dlopen_ext) live in here.
+        if (!g_is_target && api) api->setOption(zygisk::DLCLOSE_MODULE_LIBRARY);
+    }
+
+    // system_server is never a target: don't stay resident there either.
+    void preServerSpecialize(zygisk::ServerSpecializeArgs *) override {
+        if (api) api->setOption(zygisk::DLCLOSE_MODULE_LIBRARY);
     }
 
     void postAppSpecialize(const AppSpecializeArgs *) override {
