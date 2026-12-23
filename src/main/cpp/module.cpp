@@ -32,8 +32,20 @@
 using zygisk::Api;
 using zygisk::AppSpecializeArgs;
 
-static const char *TARGET_PKG = "com.linepaytw.upay";
+// Apps that bundle V-Key vGuard (same libvosWrapperEx.so, byte-identical build).
+// Substring match covers each app's main process, its ":sub" processes, AND its
+// app-zygote ("<pkg>_zygote") where the checks actually run.
+static const char *TARGET_PKGS[] = {
+    "com.linepaytw.upay",     // LINE Pay (standalone)
+    "jp.naver.line.android",  // LINE app → Wallet → LINE Pay
+};
 static const char *TARGET_LIB = "libvosWrapperEx.so";
+
+static bool name_is_target(const char *name) {
+    for (const char *p : TARGET_PKGS)
+        if (strstr(name, p)) return true;
+    return false;
+}
 
 static constexpr uintptr_t OFF_REPORT  = 0x606B8; // sub_606B8(bit)
 static constexpr uintptr_t OFF_MASKPTR = 0xFA0B8; // qword holding uint32_t* mask
@@ -109,11 +121,10 @@ public:
         if (!args || !args->nice_name) return;
         const char *name = env->GetStringUTFChars(args->nice_name, nullptr);
         if (name) {
-            // Substring match on purpose: the real checks actually run in the APP ZYGOTE
-            // (com.linepaytw.upay_zygote) and the result is inherited by forked children
-            // via COW. So we must arm the zygote, the main process, and the isolated
-            // VosService process — all of which contain "com.linepaytw.upay".
-            g_is_target = (strstr(name, TARGET_PKG) != nullptr);
+            // Substring match on purpose: the real checks run in the APP ZYGOTE
+            // ("<pkg>_zygote") and the result is inherited by forked children via COW.
+            // So we arm the zygote, the main process, and every ":sub" process.
+            g_is_target = name_is_target(name);
             if (g_is_target) LOGI("arming in process '%s'", name);
             env->ReleaseStringUTFChars(args->nice_name, name);
         }
@@ -122,7 +133,7 @@ public:
 
     void postAppSpecialize(const AppSpecializeArgs *) override {
         if (!g_is_target) return;
-        LOGI("target %s — arming hook", TARGET_PKG);
+        LOGI("vGuard target process — arming hook");
         install_hooks();          // in case it is already mapped
         if (g_hooked) return;
         void *p = dlsym(RTLD_DEFAULT, "android_dlopen_ext");

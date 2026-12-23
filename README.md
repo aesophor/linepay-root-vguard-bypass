@@ -1,7 +1,10 @@
 # linepay-root-vguard-bypass
 
-讓 LINE Pay (`com.linepaytw.upay`) 不再因為 root 跳「裝置不安全」。
-Zygisk 模組(ReZygisk / KernelSU,arm64)。
+讓 LINE Pay 不再因為 root 跳「裝置不安全」。Zygisk 模組(ReZygisk / KernelSU,arm64)。
+
+涵蓋兩個入口(都用同一套 V-Key vGuard,`libvosWrapperEx.so` 位元組完全相同):
+- **LINE Pay** 獨立 app(`com.linepaytw.upay`)
+- **LINE** app(`jp.naver.line.android`)→ 錢包 → LINE Pay
 
 完整逆向分析見 `docs/VGUARD_ANALYSIS.md`。
 
